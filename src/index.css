@@ -143,24 +143,27 @@ body::-webkit-scrollbar {
   --row-hover: color-mix(in srgb, #1a1a1a, #f5f5f5 calc(var(--inv, 0) * 100%));
 }
 
-/* Project strip images: blur driven by --img-blur (animated in Homee.jsx) */
-img.project-img,
-video.project-img {
-  filter: blur(var(--img-blur, 0px));
-}
 
 /* Strip cursor pill: arrows only show in drag mode */
 [data-mode='click'] .cursor-arrow {
   display: none;
 }
 
+/* --line is not inherited, so animating it on a list wrapper doesn't restyle every child each frame */
+@property --line {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 /* Divider lines that draw in from left to right (--line animated 0 -> 1 in Homee.jsx) */
 .line-t::before,
 .line-b::after {
+  --line: inherit; /* pull the value from the line's own element (--line isn't inherited by default) */
   content: '';
   position: absolute;
   left: 0;
-  right: 0;
+  right: 13%; /* lines stop short of the column edge, as in the reference */
   height: 1px;
   background: var(--c-3d3d3d);
   transform: scaleX(var(--line, 0));
@@ -170,3 +173,24 @@ video.project-img {
 }
 .line-t::before { top: 0; }
 .line-b::after { bottom: 0; }
+
+/* TypeText caret */
+.tt-char {
+  position: relative;
+}
+.tt-char.tt-current::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 0.1em;
+  width: 2px;
+  height: 1em;
+  margin-left: 1px;
+  background: currentColor;
+}
+.tt-blink .tt-char.tt-current::after {
+  animation: tt-blink 0.8s steps(1) infinite;
+}
+@keyframes tt-blink {
+  50% { opacity: 0; }
+}

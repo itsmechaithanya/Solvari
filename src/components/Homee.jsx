@@ -29,6 +29,7 @@ import footerImg from '../assets/footer.png'
 import BlurReveal from './BlurReveal'
 import BlurImage from './BlurImage'
 import DrawLine from './DrawLine'
+import TypeText from './TypeText'
 
 gsap.registerPlugin(Flip, ScrollTrigger)
 
@@ -58,18 +59,19 @@ function ProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
         }
       )
       // Images: curtain reveal from left to right + blur, images stay in place.
-      // clip-path wipes each image open; --img-blur is a CSS variable (see index.css)
+      // clip-path wipes each image open; filter/clip are cleared afterwards for performance
       // so it works alongside the light-mode image filter.
       if (stripRef.current) {
         gsap.fromTo(
           stripRef.current.querySelectorAll('.project-img'),
-          { clipPath: 'inset(0% 100% 0% 0%)', '--img-blur': '12px' },
+          { clipPath: 'inset(0% 100% 0% 0%)', filter: 'blur(12px)' },
           {
             clipPath: 'inset(0% 0% 0% 0%)',
-            '--img-blur': '0px',
+            filter: 'blur(0px)',
             duration: 1.2,
             ease: 'power3.inOut',
             stagger: 0.12,
+            onComplete() { gsap.set(this.targets(), { clearProps: 'filter,clipPath' }) },
             scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
           }
         )
@@ -286,17 +288,34 @@ function Homee() {
         })
       })
 
+      // Accent banners (lime / pink / cyan): curtain reveal from right to left; marquee text untouched
+      root.querySelectorAll('.accent-banner').forEach((banner) => {
+        gsap.fromTo(
+          banner,
+          { clipPath: 'inset(0% 0% 0% 100%)', filter: 'blur(12px)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            filter: 'blur(0px)',
+            duration: 1.2,
+            ease: 'power3.inOut',
+            onComplete: () => gsap.set(banner, { clearProps: 'filter' }),
+            scrollTrigger: { trigger: banner, start: 'top 90%', toggleActions: 'play none none reverse' },
+          }
+        )
+      })
+
       // "What we do?" galleries: curtain reveal left to right + blur, media stay in place
       root.querySelectorAll('[data-gallery]').forEach((gallery) => {
         gsap.fromTo(
           gallery.querySelectorAll('.project-img'),
-          { clipPath: 'inset(0% 100% 0% 0%)', '--img-blur': '12px' },
+          { clipPath: 'inset(0% 100% 0% 0%)', filter: 'blur(12px)' },
           {
             clipPath: 'inset(0% 0% 0% 0%)',
-            '--img-blur': '0px',
+            filter: 'blur(0px)',
             duration: 1.2,
             ease: 'power3.inOut',
             stagger: 0.12,
+            onComplete() { gsap.set(this.targets(), { clearProps: 'filter,clipPath' }) },
             scrollTrigger: { trigger: gallery, start: 'top 85%', toggleActions: 'play none none reverse' },
           }
         )
@@ -692,7 +711,7 @@ function Homee() {
       <div className='w-full px-[5vw] md:px-[4vw] flex flex-col md:flex-row items-start justify-between'>
         {/* Left Column: Huge "1." */}
         <div className='w-full md:w-[38vw] mt-0 md:mt-[-6vh] mb-[1vh] md:mb-0'>
-          <BlurReveal as='h1' className='text-[6rem] sm:text-[10rem] md:text-[25rem] leading-[1] md:leading-normal font-gilroy-medium'>
+          <BlurReveal chunk blur={6} as='h1' className='text-[6rem] sm:text-[10rem] md:text-[25rem] leading-[1] md:leading-normal font-gilroy-medium'>
             1.
           </BlurReveal>
         </div>
@@ -821,7 +840,7 @@ function Homee() {
       <div className='w-full px-[5vw] md:px-[4vw] mt-[8vh] md:mt-[12vh] flex flex-col md:flex-row items-start justify-between'>
         {/* Left Column: Huge "2." */}
         <div className='w-full md:w-[38vw] mt-0 md:mt-[-6vh] mb-[1vh] md:mb-0'>
-          <BlurReveal as='h1' className='text-[6rem] sm:text-[10rem] md:text-[25rem] leading-[1] md:leading-normal font-gilroy-medium'>
+          <BlurReveal chunk blur={6} as='h1' className='text-[6rem] sm:text-[10rem] md:text-[25rem] leading-[1] md:leading-normal font-gilroy-medium'>
             2.
           </BlurReveal>
         </div>
@@ -950,7 +969,7 @@ function Homee() {
       <div className='w-full px-[5vw] md:px-[4vw] mt-[8vh] md:mt-[12vh] flex flex-col md:flex-row items-start justify-between'>
         {/* Left Column: Huge "3." */}
         <div className='w-full md:w-[38vw] mt-0 md:mt-[-6vh] mb-[1vh] md:mb-0'>
-          <BlurReveal as='h1' className='text-[6rem] sm:text-[10rem] md:text-[25rem] leading-[1] md:leading-normal font-gilroy-medium'>
+          <BlurReveal chunk blur={6} as='h1' className='text-[6rem] sm:text-[10rem] md:text-[25rem] leading-[1] md:leading-normal font-gilroy-medium'>
             3.
           </BlurReveal>
         </div>
@@ -1110,6 +1129,8 @@ function Homee() {
             <BlurImage
               as='video'
               wrapperClassName='w-full h-full'
+              start='top bottom'
+              end='top 30%'
               src={whatJayVideo}
               autoPlay
               loop
@@ -1134,15 +1155,18 @@ function Homee() {
 
           {/* Coordinates positioned directly above the right of the skyline image */}
           <div className='w-full flex justify-start md:justify-end mt-[2.5vh] md:mt-[6vh] mb-[1.5vh] md:mb-[2vh]'>
-            <p className='text-[0.88rem] sm:text-[1.1rem] md:text-[1.3rem] font-gilroy-medium text-[var(--c-ffffff)] tracking-wide'>
-              41.8818° N latitude and -87.6232° W longitude
-            </p>
+            <TypeText
+              className='text-[0.88rem] sm:text-[1.1rem] md:text-[1.3rem] font-gilroy-medium text-[var(--c-ffffff)] tracking-wide'
+              text='41.8818° N latitude and -87.6232° W longitude'
+            />
           </div>
         </div>
 
         {/* Chicago Skyline Hero Image */}
         <div className='w-full px-[5vw] md:px-[4vw]'>
-          <img
+          <BlurImage
+            start='top bottom'
+            end='top 70%'
             src={footerImg}
             alt="Chicago skyline along the water"
             className='w-full h-[35vh] sm:h-[50vh] md:h-[75vh] object-cover block select-none'
@@ -1168,7 +1192,7 @@ function Homee() {
         </div>
 
         {/* Bottom Horizontal Divider */}
-        <DrawLine className='border-t border-[var(--c-3d3d3d)] mx-[5vw] md:mx-[4vw]' />
+        <DrawLine play className='border-t border-[var(--c-3d3d3d)] mx-[5vw] md:mx-[4vw]' />
 
         {/* Bottom Metadata & Socials Bar */}
         <div className='w-full px-[5vw] md:px-[4vw] py-[2.5vh] md:py-[2.8vh] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 text-[0.75rem] md:text-[0.82rem] font-gilroy-medium uppercase tracking-[0.1em] text-[var(--c-ffffff)]'>

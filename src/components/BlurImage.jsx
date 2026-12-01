@@ -36,6 +36,7 @@ export default function BlurImage({
           opacity: 1,
           scale: 1,
           ease: 'none',
+          onComplete: () => gsap.set(el, { clearProps: 'filter' }),
           scrollTrigger: { trigger: el, start, end, scrub: 1.5 },
         }
       )
@@ -45,7 +46,7 @@ export default function BlurImage({
 
   // The blur sits on a wrapper so it doesn't clash with the light-mode image filter in index.css
   return (
-    <div ref={ref} className={wrapperClassName} style={{ willChange: 'filter, opacity, transform' }}>
+    <div ref={ref} className={wrapperClassName}>
       <Media {...imgProps} className={`block ${imgProps.className || ''}`} />
     </div>
   )

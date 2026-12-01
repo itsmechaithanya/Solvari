@@ -97,9 +97,9 @@ function Menu({ onNavigate }) {
     fx.sweep = from
     const applySweep = () => sweepEl && sweepEl.style.setProperty('--sweep', `${fx.sweep}%`)
     applySweep()
-    if (sweepEl) sweepEl.style.visibility = 'visible'
+    if (sweepEl) sweepEl.style.display = 'block'
     const tl = gsap.timeline({
-      onComplete: () => { if (sweepEl) sweepEl.style.visibility = 'hidden' },
+      onComplete: () => { if (sweepEl) sweepEl.style.display = 'none' },
     })
     tl.to(fx, { inv: target, duration: 1.5, ease: 'power2.inOut', onUpdate: apply }, 0)
       .to(fx, { sweep: to, duration: 1.5, ease: 'power2.inOut', onUpdate: applySweep }, 0)
@@ -162,7 +162,7 @@ function Menu({ onNavigate }) {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline()
       if (isOpen) {
-        tl.set('.nav-overlay', { opacity: 0 }, 0)
+        tl.set('.nav-overlay', { opacity: 0, display: 'block' }, 0)
           .to('.nav-overlay', { opacity: 1, duration: 0.5 }, 0)
           .to(
             '.menu-panel',
@@ -172,7 +172,7 @@ function Menu({ onNavigate }) {
       } else {
         tl.to('.menu-panel', { height: '2.75rem', width: '2.75rem', duration: 0.5 }, 0).to(
           '.nav-overlay',
-          { opacity: 0, duration: 0.5 },
+          { opacity: 0, duration: 0.5, onComplete: () => gsap.set('.nav-overlay', { display: 'none' }) },
           0
         )
       }
@@ -261,6 +261,30 @@ function Menu({ onNavigate }) {
 
   const close = () => setIsOpen(false)
 
+  // Lock page scroll while the menu is open (wheel, touch, keys and the native scrollbar)
+  useEffect(() => {
+    if (!isOpen) return
+    const html = document.documentElement
+    const prevOverflow = html.style.overflow
+    html.style.overflow = 'hidden'
+    const block = (e) => {
+      e.preventDefault()
+      e.stopPropagation() // also stops the smooth-scroll library from scrolling
+    }
+    const blockKeys = (e) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) block(e)
+    }
+    window.addEventListener('wheel', block, { passive: false, capture: true })
+    window.addEventListener('touchmove', block, { passive: false, capture: true })
+    window.addEventListener('keydown', blockKeys, { capture: true })
+    return () => {
+      html.style.overflow = prevOverflow
+      window.removeEventListener('wheel', block, { capture: true })
+      window.removeEventListener('touchmove', block, { capture: true })
+      window.removeEventListener('keydown', blockKeys, { capture: true })
+    }
+  }, [isOpen])
+
   const handleLinkClick = (e, href) => {
     if (onNavigate && href.startsWith('/')) {
       e.preventDefault()
@@ -277,7 +301,7 @@ function Menu({ onNavigate }) {
         aria-hidden="true"
         className="fixed inset-0 z-[10000] pointer-events-none"
         style={{
-          visibility: 'hidden',
+          display: 'none',
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
           maskImage:
@@ -292,9 +316,9 @@ function Menu({ onNavigate }) {
         onClick={(e) => handleLinkClick(e, '/')}
         aria-label="Solvari home"
         data-header-brand-logo="true"
-        className="fixed left-[5vw] md:left-[4vw] top-5 md:top-6 h-11 z-[997] flex items-center -ml-4 pointer-events-auto select-none will-change-transform"
+        className="fixed left-[5vw] md:left-[4vw] top-5 md:top-6 h-11 z-[997] flex items-center -ml-3.5 pointer-events-auto select-none will-change-transform"
       >
-        <img src={logo} alt="Solvari" className="h-12 md:h-14 w-auto object-contain block"
+        <img src={logo} alt="Solvari" className="h-10 md:h-12 w-auto object-contain block"
           style={{ filter: 'invert(calc(1 - var(--inv, 0)))' }} />
       </a>
 
@@ -402,7 +426,7 @@ function Menu({ onNavigate }) {
         {/* Page overlay */}
         <div
           onClick={close}
-          style={{ pointerEvents: isOpen ? 'auto' : 'none' }}
+          style={{ pointerEvents: isOpen ? 'auto' : 'none', display: 'none' }}
           className="nav-overlay fixed opacity-0 left-0 top-0 z-10 w-screen h-screen md:cursor-none bg-[var(--c-000000)]/50 backdrop-blur-md"
         />
 

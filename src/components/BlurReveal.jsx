@@ -38,6 +38,8 @@ export default function BlurReveal({
           yPercent: 0,
           ease: 'none',
           stagger: chunk ? 0 : 0.08,
+          // perf: drop the filter once fully sharp (blur(0px) still costs a filter pass)
+          onComplete: () => gsap.set(words, { clearProps: 'filter' }),
           scrollTrigger: { trigger: el, start, end, scrub: 1.5 },
         }
       )
@@ -54,7 +56,7 @@ export default function BlurReveal({
           part.trim() === '' ? (
             part
           ) : (
-            <span key={key++} className="br-word inline-block will-change-[filter,opacity,transform]">
+            <span key={key++} className="br-word inline-block">
               {part}
             </span>
           )
@@ -70,7 +72,7 @@ export default function BlurReveal({
   }
 
   return (
-    <Tag ref={ref} className={className} style={chunk ? { willChange: 'filter, opacity, transform' } : undefined}>
+    <Tag ref={ref} className={className}>
       {chunk ? children : Children.toArray(children).flatMap((c) => split(c))}
     </Tag>
   )

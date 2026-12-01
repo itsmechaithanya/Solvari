@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { flushSync, createPortal } from 'react-dom'
 import gsap from 'gsap'
 import { Flip } from 'gsap/Flip'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import f1 from '../assets/f1.png'
 import f2 from '../assets/f2.png'
 import f3 from '../assets/f3.png'
@@ -24,7 +25,7 @@ import si2Video from '../assets/si2.MP4'
 import si3 from '../assets/si3.png'
 import BlurReveal from './BlurReveal'
 
-gsap.registerPlugin(Flip)
+gsap.registerPlugin(Flip, ScrollTrigger)
 
 function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
   const descRef = useRef(null)
@@ -227,6 +228,29 @@ function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
 }
 
 function WorkPage({ onNavigate }) {
+  const workRef = useRef(null)
+  useLayoutEffect(() => {
+    const root = workRef.current
+    if (!root) return
+    const ctx = gsap.context(() => {
+      // Accent banners (lime / pink / cyan): curtain reveal from right to left; marquee text untouched
+      root.querySelectorAll('.accent-banner').forEach((banner) => {
+        gsap.fromTo(
+          banner,
+          { clipPath: 'inset(0% 0% 0% 100%)', filter: 'blur(12px)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            filter: 'blur(0px)',
+            duration: 1.2,
+            ease: 'power3.inOut',
+            onComplete: () => gsap.set(banner, { clearProps: 'filter' }),
+            scrollTrigger: { trigger: banner, start: 'top 90%', toggleActions: 'play none none reverse' },
+          }
+        )
+      })
+    }, root)
+    return () => ctx.revert()
+  }, [])
   const [expandedId, setExpandedId] = useState('facebook')
   const [activeAnimateId, setActiveAnimateId] = useState(null)
   const [activeFilter, setActiveFilter] = useState('ALL')
@@ -541,7 +565,7 @@ function WorkPage({ onNavigate }) {
   }
 
   return (
-    <div data-page className='font-gilroy-medium text-[var(--c-ffffff)] min-h-screen'>
+    <div ref={workRef} data-page className='font-gilroy-medium text-[var(--c-ffffff)] min-h-screen'>
       {typeof document !== 'undefined' &&
         createPortal(
           <div
