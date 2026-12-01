@@ -1096,7 +1096,7 @@ function Homee() {
           {/* Left Column: Top intro copy & Bottom culture statement with CTA */}
           <div className='w-full md:w-[40vw] flex flex-col justify-between py-[1vh] gap-[3.5vh] md:gap-0'>
             {/* Top Introductory Body Copy */}
-            <BlurReveal chunk as='p' className='text-[var(--c-878787)] text-[1.25rem] sm:text-[1.6rem] md:text-[2.2rem] font-gilroy-medium leading-[1.4] max-w-full md:max-w-[45vw]'>
+            <BlurReveal chunk as='p' className='text-[var(--c-878787)] text-[1.25rem] sm:text-[1.6rem] md:text-[2.2rem] font-gilroy-medium leading-[1.4] max-w-full md:max-w-none md:whitespace-nowrap'>
               We start with questions, not solutions. <br className='hidden md:inline' />
               We look closer, challenge assumptions, <br className='hidden md:inline' />
               and dig into the context before we <br className='hidden md:inline' />
@@ -1107,7 +1107,7 @@ function Homee() {
 
             {/* Bottom Statement & CTA Button */}
             <div className='pb-[1vh] md:pb-[4vh]'>
-              <BlurReveal chunk as='h2' className='text-[1.35rem] sm:text-[1.7rem] md:text-[2.2rem] font-gilroy-medium leading-[1.25] md:leading-[1.2] text-[var(--c-ffffff)] max-w-full md:max-w-[32vw] mb-[2.5vh] md:mb-[3.5vh]'>
+              <BlurReveal chunk as='h2' className='text-[1.35rem] sm:text-[1.7rem] md:text-[2.2rem] font-gilroy-medium leading-[1.25] md:leading-[1.2] text-[var(--c-ffffff)] max-w-full md:max-w-none md:whitespace-nowrap mb-[2.5vh] md:mb-[3.5vh]'>
                 The result is better <br className='hidden md:inline' />
                 decisions, better systems, <br className='hidden md:inline' />
                 and technology built with <br className='hidden md:inline' />
