@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger)
 // Tweak to taste:
 //   speed – seconds per character
 //   start – ScrollTrigger position that starts the typing
-export default function TypeText({ as: Tag = 'p', className = '', text, speed = 0.04, start = 'top 90%' }) {
+export default function TypeText({ as: Tag = 'p', className = '', text, speed = 0.04, start = 'top 90%', delay = 0 }) {
   const ref = useRef(null)
 
   useLayoutEffect(() => {
@@ -21,6 +21,7 @@ export default function TypeText({ as: Tag = 'p', className = '', text, speed = 
       // the caret is drawn after whichever character has .tt-current (see index.css)
       const setCurrent = (i) => chars.forEach((c, j) => c.classList.toggle('tt-current', j === i))
       const tl = gsap.timeline({
+        delay,
         scrollTrigger: { trigger: el, start, toggleActions: 'play none none reverse' },
         onReverseComplete: () => { setCurrent(-1); el.classList.remove('tt-blink') },
       })
@@ -32,7 +33,7 @@ export default function TypeText({ as: Tag = 'p', className = '', text, speed = 
         .add(() => { el.classList.remove('tt-blink'); setCurrent(-1) }, '+=2.4')
     }, el)
     return () => ctx.revert()
-  }, [text, speed, start])
+  }, [text, speed, start, delay])
 
   return (
     <Tag ref={ref} className={className} aria-label={text}>

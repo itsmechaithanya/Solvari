@@ -14,24 +14,60 @@ import a4 from '../assets/a4.png'
 import m1 from '../assets/m1.png'
 import m2 from '../assets/m2.png'
 import m3 from '../assets/m3.png'
-import rd1Video from '../assets/rd1.mp4'
-import rd2 from '../assets/rd2.png'
-import rd3 from '../assets/rd3.png'
-import ta1Video from '../assets/ta1.mov'
-import ta2 from '../assets/ta2.png'
-import ta3 from '../assets/ta3.png'
-import si1 from '../assets/si1.png'
-import si2Video from '../assets/si2.MP4'
-import si3 from '../assets/si3.png'
+import footerImg from '../assets/footer.png'
 import BlurReveal from './BlurReveal'
+import BlurImage from './BlurImage'
+import DrawLine from './DrawLine'
+import TypeText from './TypeText'
 
 gsap.registerPlugin(Flip, ScrollTrigger)
 
-function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
+function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle, onNavigate }) {
   const descRef = useRef(null)
   const btnRef = useRef(null)
   const stripRef = useRef(null)
   const isFirstRender = useRef(true)
+  const rowRef = useRef(null)
+
+  // Row text slides in from left to right with a fade when the row comes into view
+  useLayoutEffect(() => {
+    const el = rowRef.current
+    if (!el) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el.querySelectorAll('.row-reveal'),
+        { x: -40, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 1,
+          ease: 'power3.out',
+          stagger: 0.12,
+          // plays once the row reaches 85% down the screen; reverses if you scroll back above it
+          scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+        }
+      )
+      // Images: curtain reveal from left to right + blur, images stay in place.
+      // clip-path wipes each image open; filter/clip are cleared afterwards for performance
+      // so it works alongside the light-mode image filter.
+      if (stripRef.current) {
+        gsap.fromTo(
+          stripRef.current.querySelectorAll('.project-img'),
+          { clipPath: 'inset(0% 100% 0% 0%)', filter: 'blur(12px)' },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            filter: 'blur(0px)',
+            duration: 1.2,
+            ease: 'power3.inOut',
+            stagger: 0.12,
+            onComplete() { gsap.set(this.targets(), { clearProps: 'filter,clipPath' }) },
+            scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+          }
+        )
+      }
+    }, el)
+    return () => ctx.revert()
+  }, [])
 
   useLayoutEffect(() => {
     if (!isExpanded && stripRef.current) {
@@ -55,6 +91,7 @@ function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
       return
     }
 
+    // Only animate if this is the div that was selected by the user
     if (!shouldAnimate) {
       if (isExpanded) {
         gsap.set(descRef.current, { opacity: 1, pointerEvents: 'auto' })
@@ -67,6 +104,7 @@ function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
     }
 
     if (isExpanded) {
+      // Pure opacity fade from 0 to 100%
       gsap.fromTo(
         descRef.current,
         { opacity: 0 },
@@ -97,6 +135,7 @@ function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
         )
       }
     } else {
+      // Fade out to 0 opacity
       gsap.to(descRef.current, {
         opacity: 0,
         duration: 0.25,
@@ -121,44 +160,55 @@ function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
 
   return (
     <div className='w-full'>
-      <div className='border-t border-[var(--c-3d3d3d)] mx-[5vw] md:mx-[4vw]'></div>
+      <DrawLine className='border-t border-[var(--c-3d3d3d)] mx-[5vw] md:mx-[4vw]' />
       <div
+        ref={rowRef}
         id={`work-row-${project.id}`}
         onClick={onToggle}
         className='project-row relative w-full py-[2.5vh] md:py-[3.5vh] cursor-pointer select-none transition-colors duration-1000 hover:bg-[var(--row-hover)] group'
       >
+        {/* Top Row: Stacked on mobile, 60vw left / 40vw right on desktop */}
         <div className='w-full flex flex-col md:flex-row items-start'>
+          {/* Left 60%: Title, Tags, Indicator - fixed columns on desktop so position never shifts */}
           <div className='w-full px-[5vw] md:px-0 md:w-[60vw] md:min-w-[60vw] md:max-w-[60vw] shrink-0 md:pl-[4vw] flex flex-wrap md:flex-nowrap items-start justify-between md:justify-start gap-y-2 md:gap-y-0'>
             <div className='order-1 w-[75%] md:w-[20vw] shrink-0 flex flex-col items-start pr-2'>
-              <span className='text-[0.72rem] text-[var(--c-808080)] tracking-[0.12em] uppercase mb-1'>
-                {project.year}
-              </span>
-              <h2 className='title text-[1.45rem] md:text-[2rem] font-gilroy-bold leading-[1.12]'>
+              <h1 className='row-reveal title text-[1.45rem] md:text-[2rem] font-gilroy-bold leading-[1.12]'>
                 {project.displayName}
-              </h2>
+              </h1>
               <div
                 ref={btnRef}
                 className={`opacity-0 pointer-events-none ${!isExpanded ? 'max-md:hidden' : ''}`}
               >
-                <button
-                  onClick={(e) => e.stopPropagation()}
-                  className='mt-[2vh] md:mt-[4.5vh] flex items-center gap-[0.5rem] bg-[var(--c-0b0b0b)] hover:bg-[var(--c-ffffff)] hover:text-[var(--c-000000)] transition-all px-4 py-2 text-[0.75rem] md:text-[0.8rem] font-gilroy-medium text-[var(--c-ffffff)] cursor-pointer rounded-[2px] tracking-wide'
-                >
-                  <span>VIEW CASE</span>
-                  <svg className="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M7 17L17 7M17 7H7M17 7V17" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
+                <div className='flex items-center gap-2'>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); onNavigate?.(`/cases/${project.id}`) }}
+                    className='mt-[2vh] md:mt-[4.5vh] flex items-center whitespace-nowrap shrink-0 gap-[0.5rem] bg-[var(--c-0b0b0b)] hover:bg-[var(--c-ffffff)] hover:text-[var(--c-000000)] transition-all px-4 py-2 text-[0.75rem] md:text-[0.8rem] font-gilroy-medium text-[var(--c-ffffff)] cursor-pointer rounded-[2px] tracking-wide'
+                  >
+                    <span>VIEW CASE</span>
+                    <svg className="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M7 17L17 7M17 7H7M17 7V17" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={(e) => e.stopPropagation()}
+                    className='mt-[2vh] md:mt-[4.5vh] flex items-center whitespace-nowrap shrink-0 gap-[0.5rem] bg-[var(--c-0b0b0b)] hover:bg-[var(--c-ffffff)] hover:text-[var(--c-000000)] transition-all px-4 py-2 text-[0.75rem] md:text-[0.8rem] font-gilroy-medium text-[var(--c-ffffff)] cursor-pointer rounded-[2px] tracking-wide'
+                  >
+                    <span>VISIT WEBSITE</span>
+                    <svg className="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                      <path d="M7 17L17 7M17 7H7M17 7V17" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div className='order-3 md:order-2 w-full md:w-[26vw] shrink-0 flex flex-wrap gap-x-[4vw] md:gap-x-[2.5vw] gap-y-1 font-gilroy-medium text-[0.7rem] md:text-[0.8rem] tracking-[0.14em] uppercase text-[var(--c-ffffff)] pt-0.5 md:pt-1.5'>
+            <div className='order-3 md:order-2 w-full md:w-[26vw] shrink-0 flex gap-[4vw] md:gap-[2.5vw] font-gilroy-medium text-[0.7rem] md:text-[0.8rem] tracking-[0.14em] uppercase text-[var(--c-ffffff)] pt-0.5 md:pt-1.5'>
               {project.tags.map((tag) => (
-                <span key={tag} className='Word'>{tag}</span>
+                <span key={tag} className='Word row-reveal inline-block'>{tag}</span>
               ))}
             </div>
 
-            <div className='order-2 md:order-3 w-auto md:w-[10vw] shrink-0 font-gilroy-medium text-[0.85rem] md:text-[0.95rem] text-[var(--c-808080)] pt-0.5 md:pt-1 text-right md:text-left'>
+            <div className='row-reveal order-2 md:order-3 w-auto md:w-[10vw] shrink-0 font-gilroy-medium text-[0.85rem] md:text-[0.95rem] text-[var(--c-808080)] pt-0.5 md:pt-1 text-right md:text-left'>
               {isExpanded ? (
                 <span>(&nbsp;-&nbsp;)</span>
               ) : (
@@ -173,31 +223,21 @@ function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
             </div>
           </div>
 
+          {/* Right 40%: Holds Description text, min-h-[16vh] on desktop so row holds space for short images */}
           <div
             className={`w-full px-[5vw] md:px-0 md:w-[40vw] md:min-w-[40vw] md:max-w-[40vw] shrink-0 md:min-h-[16vh] overflow-hidden ${
               isExpanded ? 'max-md:mt-[2vh]' : 'max-md:h-0 max-md:min-h-0'
             }`}
           >
-            <div ref={descRef} className='w-full flex flex-col gap-3 justify-start opacity-0 pointer-events-none'>
+            <div ref={descRef} className='w-full flex justify-start opacity-0 pointer-events-none'>
               <p className='w-full text-[0.98rem] md:text-[1.15rem] leading-[1.42] md:leading-[1.38] font-gilroy-medium text-[var(--c-ffffff)] md:pr-[4vw]'>
                 {project.description}
               </p>
-              {project.deliverables && (
-                <div className='flex flex-wrap gap-2 pt-1 md:pr-[4vw]'>
-                  {project.deliverables.map((item) => (
-                    <span
-                      key={item}
-                      className='text-[0.72rem] tracking-[0.08em] uppercase bg-[var(--c-0b0b0b)] text-[var(--c-bbbbbb)] px-2.5 py-1 rounded-[2px]'
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         </div>
 
+        {/* THE ONLY SET OF IMAGES: Moves from short version (top right) to expanded version (bottom strip) */}
         <div
           ref={stripRef}
           data-scroll-strip={isExpanded ? 'true' : undefined}
@@ -213,8 +253,7 @@ function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
           {project.images.map((img, idx) => (
             <img
               key={idx}
-              draggable={false}
-              className={`project-img shrink-0 object-cover block select-none pointer-events-none ${
+              className={`project-img shrink-0 object-cover block select-none ${
                 isExpanded ? 'h-[26vh] md:h-[42vh]' : 'h-[10vh] md:h-[16vh]'
               }`}
               src={img}
@@ -226,6 +265,7 @@ function WorkProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
     </div>
   )
 }
+
 
 function WorkPage({ onNavigate }) {
   const workRef = useRef(null)
@@ -253,7 +293,6 @@ function WorkPage({ onNavigate }) {
   }, [])
   const [expandedId, setExpandedId] = useState('facebook')
   const [activeAnimateId, setActiveAnimateId] = useState(null)
-  const [activeFilter, setActiveFilter] = useState('ALL')
   const [chicagoTime, setChicagoTime] = useState('[ 05 : 34 : 58 ]')
   const stripCursorRef = useRef(null)
   const stripCursorInnerRef = useRef(null)
@@ -517,11 +556,7 @@ function WorkPage({ onNavigate }) {
     },
   ]
 
-  const filters = ['ALL', 'RESEARCH & DESIGN', 'TECHNOLOGY & AI', 'STRATEGY & INNOVATION']
-  const visibleProjects =
-    activeFilter === 'ALL'
-      ? projects
-      : projects.filter((p) => p.category === activeFilter)
+  const visibleProjects = projects // Figma "Work" frame has no filters
 
   const handleToggle = (id) => {
     const isCollapsing = expandedId === id
@@ -592,50 +627,17 @@ function WorkPage({ onNavigate }) {
           document.body
         )}
 
-      {/* Hero Header */}
-      <div className='w-full px-[5vw] md:px-[4vw] pt-[16vh] md:pt-[20vh] pb-[6vh] md:pb-[10vh] flex flex-col justify-between'>
-        <div className='flex items-center justify-between mb-[3vh]'>
-          <span className='text-[var(--c-878787)] text-[1rem] md:text-[1.2rem] uppercase tracking-[0.12em]'>
-            [&nbsp;SELECTED WORK&nbsp;]
-          </span>
-          <span className='text-[0.95rem] md:text-[1.1rem] text-[var(--c-808080)]'>( 2022 — 2026 )</span>
-        </div>
-
-        <BlurReveal as='h1' className='text-[2.6rem] sm:text-[3.8rem] md:text-[5.5rem] font-gilroy-medium leading-[1.08] text-[var(--c-ffffff)] max-w-[85vw]'>
-          Designed for people, <br className='hidden md:inline' />
+      {/* Hero (Figma: 90px Gilroy Medium, 105% line height, -4% tracking, centred; "( Work )" 16px grey at the right) */}
+      <div className='relative px-[5vw] md:px-[3vw] pt-[13vh] md:pt-[15vw] mb-[5vh] md:mb-[7.9vw]'>
+        <BlurReveal as='h1' className='font-gilroy-medium text-[2.6rem] sm:text-[4rem] md:text-[5.625rem] leading-[1.05] tracking-[-0.04em] text-left md:text-center'>
+          Designed for people, <br />
           context, and impact.
         </BlurReveal>
-
-        <div className='mt-[5vh] md:mt-[8vh] flex flex-col md:flex-row md:items-end justify-between gap-[4vh]'>
-          <p className='text-[var(--c-878787)] text-[1.15rem] md:text-[1.5rem] leading-[1.38] max-w-[46rem]'>
-            Every engagement starts with rigorous evidence. We partner with enterprise and public-interest teams to research, design, and ship systems that work in the real world.
-          </p>
-
-          {/* Filter Pills */}
-          <div className='flex flex-wrap gap-2'>
-            {filters.map((filter) => {
-              const active = activeFilter === filter
-              return (
-                <button
-                  key={filter}
-                  type="button"
-                  onClick={() => setActiveFilter(filter)}
-                  className={`px-3.5 py-2 text-[0.75rem] md:text-[0.8rem] tracking-[0.1em] uppercase rounded-[2px] cursor-pointer transition-colors ${
-                    active
-                      ? 'bg-[var(--c-ffffff)] text-[var(--c-000000)]'
-                      : 'bg-[var(--c-0b0b0b)] text-[var(--c-ffffff)] hover:bg-[var(--c-ffffff)] hover:text-[var(--c-000000)]'
-                  }`}
-                >
-                  {filter}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        <p className='mt-[2vh] md:mt-0 md:absolute md:right-[3.8vw] md:bottom-[0.4vw] text-[1rem] leading-[1.3] tracking-[-0.04em] text-[var(--c-808080)] text-right'>( Work )</p>
       </div>
 
-      {/* Interactive Case Studies List */}
-      <div className='w-full mb-[10vh] md:mb-[16vh]'>
+      {/* Project list */}
+      <div className='w-full'>
         {visibleProjects.map((project) => (
           <WorkProjectRow
             key={project.id}
@@ -643,94 +645,58 @@ function WorkPage({ onNavigate }) {
             isExpanded={expandedId === project.id}
             shouldAnimate={activeAnimateId === project.id}
             onToggle={() => handleToggle(project.id)}
+            onNavigate={onNavigate}
           />
         ))}
-        <div className='border-t border-[var(--c-3d3d3d)] mx-[5vw] md:mx-[4vw]'></div>
+        <DrawLine className='border-t border-[var(--c-3d3d3d)] mx-[5vw] md:mx-[4vw]' />
       </div>
 
-      {/* Practice Showcase Strip */}
-      <div className='w-full pb-[10vh] md:pb-[14vh]'>
-        <div className='px-[5vw] md:px-[4vw] mb-[4vh]'>
-          <div className='flex items-center gap-2.5 text-[0.88rem] md:text-[0.95rem] font-gilroy-medium text-[var(--c-ffffff)] mb-[1.8vh]'>
-            <span>+</span>
-            <span>(&nbsp;In the Field & Studio&nbsp;)</span>
-          </div>
-          <h2 className='text-[1.6rem] sm:text-[2rem] md:text-[2.8rem] font-gilroy-medium leading-[1.2] text-[var(--c-ffffff)] max-w-[52rem]'>
-            From participatory workshops and governance frameworks to production AI systems.
-          </h2>
+      {/* Based in the heart of Chicago (Figma: 90px heading at x71, coordinates 16px ending at x1184, image 1151×577 at x64) */}
+      <div className='w-full mt-[10vh] md:mt-[10vw]'>
+        <BlurReveal as='h1' className='px-[5vw] md:px-0 md:pl-[4vw] text-[2.4rem] sm:text-[3.5rem] md:text-[5.5rem] font-gilroy-medium leading-[1.08] text-[var(--c-ffffff)]'>
+          Based in the heart <br />
+          of Chicago
+        </BlurReveal>
+        <div className='w-full flex justify-start md:justify-end px-[5vw] md:px-0 md:pr-[7.5vw] mt-[3vh] md:mt-[5.9vw] mb-[1.5vh] md:mb-[1.5vw]'>
+          <TypeText className='text-[1rem] font-gilroy-medium text-[var(--c-ffffff)]' text='41.8818° N latitude and -87.6232° W longitude' />
+        </div>
+        <div className='w-full px-[5vw]'>
+          <BlurImage
+            start='top bottom'
+            end='top 70%'
+            src={footerImg}
+            alt='Chicago skyline along the water'
+            className='w-full aspect-[1151/577] object-cover block select-none'
+          />
         </div>
 
-        <div
-          data-scroll-strip="true"
-          className='relative mt-[3.5vh] md:mt-[5vh] w-full h-[28vh] sm:h-[34vh] md:h-[44vh] overflow-x-auto overflow-y-hidden no-scrollbar touch-pan-x pl-[5vw] pr-[5vw] md:pl-[4vw] md:pr-[4vw] flex gap-[3vw] md:gap-[1.2vw] items-center select-none cursor-grab active:cursor-grabbing'
-        >
-          <video src={rd1Video} autoPlay loop muted playsInline className='h-[26vh] sm:h-[32vh] md:h-[42vh] w-auto shrink-0 object-cover block select-none' />
-          <img src={rd2} alt="Participatory design blueprint" className='h-[26vh] sm:h-[32vh] md:h-[42vh] w-auto shrink-0 object-cover block select-none' />
-          <video src={ta1Video} autoPlay loop muted playsInline className='h-[26vh] sm:h-[32vh] md:h-[42vh] w-auto shrink-0 object-cover block select-none' />
-          <img src={si1} alt="Strategic advisory notes" className='h-[26vh] sm:h-[32vh] md:h-[42vh] w-auto shrink-0 object-cover block select-none' />
-          <video src={si2Video} autoPlay loop muted playsInline className='h-[26vh] sm:h-[32vh] md:h-[42vh] w-auto shrink-0 object-cover block select-none' />
-          <img src={ta2} alt="Engineering workstation" className='h-[26vh] sm:h-[32vh] md:h-[42vh] w-auto shrink-0 object-cover block select-none' />
-          <img src={rd3} alt="System evaluation" className='h-[26vh] sm:h-[32vh] md:h-[42vh] w-auto shrink-0 object-cover block select-none' />
-          <img src={ta3} alt="AI systems presentation" className='h-[26vh] sm:h-[32vh] md:h-[42vh] w-auto shrink-0 object-cover block select-none' />
-          <img src={si3} alt="Foresight and vision" className='h-[26vh] sm:h-[32vh] md:h-[42vh] w-auto shrink-0 object-cover block select-none' />
-        </div>
-      </div>
-
-      {/* Marquee Ticker */}
-      <div className='accent-banner w-full overflow-hidden bg-[#b6ff00] py-[0.5vh] select-none'>
-        <div className='animate-marquee whitespace-nowrap flex items-center'>
-          <div className='flex items-center shrink-0'>
-            {[...Array(6)].map((_, i) => (
-              <span key={`work-ticker-a-${i}`} className='text-[0.95rem] md:text-[1.15rem] font-gilroy-medium text-[rgb(0,0,0)] tracking-[0.03em] mx-3'>
-                RESEARCH, DESIGN & RESPONSIBLE AI&nbsp;&nbsp;—&nbsp;&nbsp;START A PROJECT&nbsp;&nbsp;—
-              </span>
-            ))}
-          </div>
-          <div className='flex items-center shrink-0'>
-            {[...Array(6)].map((_, i) => (
-              <span key={`work-ticker-b-${i}`} className='text-[0.95rem] md:text-[1.15rem] font-gilroy-medium text-[rgb(0,0,0)] tracking-[0.03em] mx-3'>
-                RESEARCH, DESIGN & RESPONSIBLE AI&nbsp;&nbsp;—&nbsp;&nbsp;START A PROJECT&nbsp;&nbsp;—
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Footer CTA */}
-      <div className='w-full mt-[8vh] md:mt-[12vh]'>
-        <div className='w-full px-[5vw] md:px-[4vw] mb-[6vh] md:mb-[10vh] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-[3vh] sm:gap-0'>
-          <h2 className='text-[1.9rem] sm:text-[2.5rem] md:text-[3.4rem] font-gilroy-bold leading-[1.15] text-[var(--c-ffffff)]'>
-            Let's talk about what <br />
+        {/* CTA (Figma: 35px Gilroy Bold, "Get In Touch" 16px with arrow) */}
+        <div className='w-full px-[5vw] md:pl-[6vw] md:pr-[5.9vw] mt-[5vh] md:mt-[3.9vw] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-[3vh] sm:gap-0'>
+          <BlurReveal as='h2' className='font-gilroy-bold text-[1.9rem] md:text-[2.1875rem] leading-[1.2]'>
+            Let’s talk about what <br />
             comes next.
-          </h2>
-
+          </BlurReveal>
           <button
-            type="button"
+            type='button'
             onClick={() => onNavigate?.('/contact')}
-            className='flex items-center gap-[0.65rem] bg-[var(--c-ffffff)] text-[var(--c-000000)] hover:bg-[var(--c-0b0b0b)] hover:text-[var(--c-ffffff)] transition-all px-6 py-3.5 text-[0.9rem] md:text-[0.95rem] font-gilroy-medium cursor-pointer rounded-[2px] tracking-wide'
+            className='flex items-center gap-[2.2rem] bg-[var(--c-0b0b0b)] text-[var(--c-ffffff)] hover:bg-[var(--c-ffffff)] hover:text-[var(--c-000000)] transition-all px-[1.1rem] py-[0.85rem] text-[1rem] font-gilroy-medium cursor-pointer rounded-[2px]'
           >
-            <span>Start a conversation</span>
-            <svg className="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <path d="M7 17L17 7M17 7H7M17 7V17" strokeLinecap="round" strokeLinejoin="round" />
+            <span>Get In Touch</span>
+            <svg className='w-2.5 h-2.5 stroke-[2.5]' viewBox='0 0 24 24' fill='none' stroke='currentColor'>
+              <path d='M7 17L17 7M17 7H7M17 7V17' strokeLinecap='round' strokeLinejoin='round' />
             </svg>
           </button>
         </div>
+      </div>
 
-        <div className='border-t border-[var(--c-3d3d3d)] mx-[5vw] md:mx-[4vw]'></div>
-
-        <div className='w-full px-[5vw] md:px-[4vw] py-[2.5vh] md:py-[2.8vh] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 text-[0.75rem] md:text-[0.82rem] font-gilroy-medium uppercase tracking-[0.1em] text-[var(--c-ffffff)]'>
-          <div className='flex items-center justify-between sm:justify-start w-full sm:w-auto gap-[4.5vw]'>
-            <span>CHICAGO BASED</span>
-            <span className='tabular-nums'>{chicagoTime}</span>
-          </div>
-          <div className='flex items-center gap-[6vw] sm:gap-[3vw]'>
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className='hover:opacity-60 transition-opacity'>
-              Instagram +
-            </a>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className='hover:opacity-60 transition-opacity'>
-              LinkedIn +
-            </a>
-          </div>
+      {/* Footer (Figma: full-contrast line at x40, 12px text: CHICAGO BASED, time, Instagram +, LinkedIn +) */}
+      <div className='w-full mt-[8vh] md:mt-[9.3vw]'>
+        <DrawLine play className='border-t border-[var(--c-ffffff)] mx-[5vw] md:mx-[3.1vw]' />
+        <div className='relative px-[5vw] md:px-0 pt-[2vh] md:pt-[1.55vw] pb-[4vh] md:pb-[3.6vw] flex md:block justify-between text-[0.75rem] leading-[1.04] tracking-[-0.04em] font-gilroy-medium md:h-[5.2vw]'>
+          <span className='md:absolute md:left-[5.15vw]'>CHICAGO BASED</span>
+          <span className='md:absolute md:left-[17.9vw] tabular-nums whitespace-pre'>{chicagoTime}</span>
+          <a href='https://instagram.com' target='_blank' rel='noopener noreferrer' className='md:absolute md:left-[80.6vw] hover:opacity-60 transition-opacity'>Instagram +</a>
+          <a href='https://linkedin.com' target='_blank' rel='noopener noreferrer' className='md:absolute md:left-[89.8vw] hover:opacity-60 transition-opacity'>LinkedIn +</a>
         </div>
       </div>
     </div>

@@ -30,10 +30,11 @@ import BlurReveal from './BlurReveal'
 import BlurImage from './BlurImage'
 import DrawLine from './DrawLine'
 import TypeText from './TypeText'
+import KoiPond from './KoiPond'
 
 gsap.registerPlugin(Flip, ScrollTrigger)
 
-function ProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
+function ProjectRow({ project, isExpanded, shouldAnimate, onToggle, onNavigate }) {
   const descRef = useRef(null)
   const btnRef = useRef(null)
   const stripRef = useRef(null)
@@ -191,8 +192,8 @@ function ProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
                 className={`opacity-0 pointer-events-none ${!isExpanded ? 'max-md:hidden' : ''}`}
               >
                 <button
-                  onClick={(e) => e.stopPropagation()}
-                  className='mt-[2vh] md:mt-[4.5vh] flex items-center gap-[0.5rem] bg-[var(--c-0b0b0b)] hover:bg-[var(--c-ffffff)] hover:text-[var(--c-000000)] transition-all px-4 py-2 text-[0.75rem] md:text-[0.8rem] font-gilroy-medium text-[var(--c-ffffff)] cursor-pointer rounded-[2px] tracking-wide'
+                  onClick={(e) => { e.stopPropagation(); onNavigate?.(`/cases/${project.id}`) }}
+                  className='mt-[2vh] md:mt-[4.5vh] flex items-center whitespace-nowrap shrink-0 gap-[0.5rem] bg-[var(--c-0b0b0b)] hover:bg-[var(--c-ffffff)] hover:text-[var(--c-000000)] transition-all px-4 py-2 text-[0.75rem] md:text-[0.8rem] font-gilroy-medium text-[var(--c-ffffff)] cursor-pointer rounded-[2px] tracking-wide'
                 >
                   <span>VIEW CASE</span>
                   <svg className="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -266,7 +267,7 @@ function ProjectRow({ project, isExpanded, shouldAnimate, onToggle }) {
   )
 }
 
-function Homee() {
+function Homee({ onNavigate }) {
   const [expandedId, setExpandedId] = useState(null)
   const [activeAnimateId, setActiveAnimateId] = useState(null)
   const [chicagoTime, setChicagoTime] = useState('[ 05 : 34 : 58 ]')
@@ -651,10 +652,9 @@ function Homee() {
           document.body
         )}
 
-      <div className='s2 h-screen flex justify-center items-center text-[1.2rem] md:text-[1.5rem]'>
-        Scroll Down
-      </div>
-      <div className='min-h-screen md:h-screen w-screen px-[5vw] md:px-[4vw] py-[5vh] md:py-[6vh] flex flex-col justify-between gap-[6vh] md:gap-0'>
+      {/* Hero: ASCII koi pond (replaces the old "Scroll Down" text) */}
+      <KoiPond className='s2 h-[130vh] -mb-[30vh] w-full z-0' />
+      <div className='relative z-[1] min-h-screen md:h-screen w-screen px-[5vw] md:px-[4vw] py-[5vh] md:py-[6vh] flex flex-col justify-between gap-[6vh] md:gap-0'>
         <div className='h-content '>
           <BlurReveal as='h1' className='text-[var(--c-878787)] text-[1.15rem] md:text-[1.7rem] mb-[1.5vh] md:mb-[2vh]'>Human first. Always. </BlurReveal>
           <BlurReveal as='h1' className='text-[1.65rem] sm:text-[2rem] md:text-[2.6rem] font-gilroy-bold leading-[1.2] md:leading-[1.15]'>A studio that researches, designs and <br className='hidden md:inline' />
@@ -694,6 +694,7 @@ function Homee() {
             isExpanded={expandedId === project.id}
             shouldAnimate={activeAnimateId === project.id}
             onToggle={() => handleToggle(project.id)}
+            onNavigate={onNavigate}
           />
         ))}
         <DrawLine className='border-t border-[var(--c-3d3d3d)] mx-[5vw] md:mx-[4vw]' />

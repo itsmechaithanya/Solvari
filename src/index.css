@@ -67,7 +67,7 @@ body {
   /* black in dark mode, white in light mode (--inv animated from Menu.jsx) */
   background-color: rgb(calc(var(--inv, 0) * 255) calc(var(--inv, 0) * 255) calc(var(--inv, 0) * 255));
   color: var(--c-ffffff);
-  overflow-x: hidden;
+  overflow-x: clip; /* clip (not hidden) so position: sticky keeps working */
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -140,6 +140,8 @@ body::-webkit-scrollbar {
      so links/lines get a bit brighter there to stay readable */
   --menu-link: color-mix(in srgb, #5b5b5b, #a3a3a3 calc(var(--inv, 0) * 100%));
   --menu-line: color-mix(in srgb, #383838, #6b6b6b calc(var(--inv, 0) * 100%));
+  /* Contact submit button: visible grey in dark mode, soft light grey in light mode */
+  --submit-bg: color-mix(in srgb, #2a2a2a, #f2f2f2 calc(var(--inv, 0) * 100%));
   --row-hover: color-mix(in srgb, #1a1a1a, #f5f5f5 calc(var(--inv, 0) * 100%));
 }
 
@@ -194,3 +196,10 @@ body::-webkit-scrollbar {
 @keyframes tt-blink {
   50% { opacity: 0; }
 }
+
+/* full-width variant of the drawn list lines */
+.line-full::before,
+.line-full::after {
+  right: 0;
+}
+

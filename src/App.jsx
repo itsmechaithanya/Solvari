@@ -6,6 +6,7 @@ import Menu from './components/Menu'
 import WorkPage from './components/WorkPage'
 import AboutUsPage from './components/AboutUsPage'
 import ContactPage from './components/ContactPage'
+import CasesPage from './components/CasesPage'
 
 function App() {
   const [pathname, setPathname] = useState(() => window.location.pathname || '/')
@@ -55,7 +56,11 @@ function App() {
     if (pathname === '/work') return <WorkPage onNavigate={navigateTo} />
     if (pathname === '/about') return <AboutUsPage onNavigate={navigateTo} />
     if (pathname === '/contact') return <ContactPage onNavigate={navigateTo} />
-    return <Homee />
+    if (pathname === '/cases' || pathname.startsWith('/cases/')) {
+      const caseId = pathname.split('/')[2] || 'mozilla'
+      return <CasesPage key={caseId} caseId={caseId} onNavigate={navigateTo} />
+    }
+    return <Homee onNavigate={navigateTo} />
   }
 
   return (

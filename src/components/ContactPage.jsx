@@ -1,24 +1,22 @@
 import React, { useState, useEffect } from 'react'
-import footerImg from '../assets/footer.png'
 import BlurReveal from './BlurReveal'
+import DrawLine from './DrawLine'
 
-const INTEREST_OPTIONS = [
-  'Applied Research',
-  'Participatory & System Design',
-  'Software Development',
-  'AI Systems & Evaluation',
-  'Strategy & Governance',
-  'General Inquiry',
-]
+const SERVICE_OPTIONS = ['Applied Research', 'Design', 'Development', 'AI Systems', 'Strategy', 'Other']
+const TIMELINE_OPTIONS = ['1 month', '2–3 months', '3–6 months', '6+ months']
+const BUDGET_OPTIONS = ['$5k–15k', '$15k–50k', '$50k–100k', '$100k+', 'Let’s discuss']
 
 function ContactPage() {
   const [chicagoTime, setChicagoTime] = useState('[ 05 : 34 : 58 ]')
   const [selectedInterests, setSelectedInterests] = useState(['Applied Research'])
+  const [timeline, setTimeline] = useState('2–3 months')
+  const [budget, setBudget] = useState('Let’s discuss')
   const [formData, setFormData] = useState({
     name: '',
-    organization: '',
     email: '',
+    organization: '',
     message: '',
+    website: '',
   })
   const [submitted, setSubmitted] = useState(false)
 
@@ -54,226 +52,120 @@ function ContactPage() {
     setSubmitted(true)
   }
 
+  const labelCls = 'text-[0.75rem] md:text-[0.8rem] text-[var(--c-808080)] mb-[0.5vh]'
+  const fieldCls = 'w-full bg-transparent outline-none font-gilroy-light text-[1.1rem] sm:text-[1.3rem] md:text-[1.8rem] text-[var(--c-ffffff)] placeholder:text-[var(--c-ffffff)] py-[1.6vh] md:py-[1.8vh] pr-[5rem] md:pr-[6rem]'
+  const pillCls = (active) =>
+    `px-3 py-1.5 text-[0.72rem] md:text-[0.78rem] tracking-wide border border-[var(--c-ffffff)] rounded-[2px] cursor-pointer transition-colors ${
+      active ? 'bg-[var(--c-ffffff)] text-[var(--c-000000)]' : 'bg-transparent text-[var(--c-ffffff)] hover:bg-[var(--c-1a1a1a)]'
+    }`
+
+  // one underlined text field: { Placeholder } with an optional "Required*" tag
+  // plain function (not a component) so inputs keep focus while typing
+  const field = ({ name, placeholder, required, type = 'text' }) => (
+    <div key={name} className='relative'>
+      <input
+        type={type}
+        required={required}
+        value={formData[name]}
+        onChange={(e) => setFormData({ ...formData, [name]: e.target.value })}
+        placeholder={placeholder}
+        className={fieldCls}
+      />
+      {required && <span className='absolute right-0 top-[2.8vh] text-[0.65rem] md:text-[0.7rem] text-[var(--c-808080)]'>Required*</span>}
+      <DrawLine className='border-t border-[var(--c-8c8c8c)]' />
+    </div>
+  )
+
   return (
     <div data-page className='font-gilroy-medium text-[var(--c-ffffff)] min-h-screen flex flex-col justify-between'>
-      {/* Hero & Main Contact Grid */}
-      <div className='w-full px-[5vw] md:px-[4vw] pt-[16vh] md:pt-[20vh] pb-[10vh]'>
-        <div className='flex items-center justify-between mb-[3vh]'>
-          <span className='text-[var(--c-878787)] text-[1rem] md:text-[1.2rem] uppercase tracking-[0.12em]'>
-            [&nbsp;CONTACT&nbsp;]
-          </span>
-          <span className='text-[0.95rem] md:text-[1.1rem] text-[var(--c-808080)] tabular-nums'>
-            Chicago {chicagoTime}
-          </span>
-        </div>
-
-        <BlurReveal as='h1' className='text-[2.6rem] sm:text-[3.8rem] md:text-[5.5rem] font-gilroy-medium leading-[1.06] text-[var(--c-ffffff)] mb-[8vh] md:mb-[12vh]'>
-          Let's talk about what <br className='hidden md:inline' />
-          comes next.
+      {/* Heading + direct contact on top, the form below it, offset to the right */}
+      <div className='w-full px-[5vw] md:px-[4vw] pt-[16vh] md:pt-[18vh] pb-[10vh]'>
+        <BlurReveal as='h1' className='font-gilroy-medium leading-[1.08] text-[2.4rem] sm:text-[3.5rem] md:text-[5.5rem]'>
+          Let’s talk about <br />
+          what comes next.
         </BlurReveal>
+        <BlurReveal chunk as='p' className='mt-[4vh] text-[0.9rem] md:text-[0.95rem] leading-[1.45] text-[var(--c-808080)]'>
+          Prefer to skip the form, <br />
+          email us or book a call directly.
+        </BlurReveal>
+        <a href='mailto:hello@solvari.com' className='mt-[2.5vh] text-[0.9rem] md:text-[0.95rem] inline-flex items-center gap-1.5 w-fit hover:opacity-60 transition-opacity'>
+          hello@solvari.com <span aria-hidden='true'>→</span>
+        </a>
 
-        <div className='border-t border-[var(--c-3d3d3d)] pt-[6vh] md:pt-[8vh] grid grid-cols-1 lg:grid-cols-12 gap-[6vh] lg:gap-[6vw]'>
-          {/* Left Column: Direct Details */}
-          <div className='lg:col-span-5 flex flex-col justify-between gap-[5vh]'>
-            <div className='flex flex-col gap-[4vh]'>
-              <div>
-                <span className='text-[0.78rem] uppercase tracking-[0.14em] text-[var(--c-878787)] block mb-2'>
-                  Direct Email
-                </span>
-                <a
-                  href="mailto:hello@solvari.com"
-                  className='text-[1.5rem] sm:text-[1.85rem] md:text-[2.2rem] font-gilroy-bold text-[var(--c-ffffff)] hover:opacity-60 transition-opacity inline-flex items-center gap-2'
-                >
-                  <span>hello@solvari.com</span>
-                  <svg className="w-5 h-5 stroke-[2.2]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M7 17L17 7M17 7H7M17 7V17" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
-              </div>
-
-              <div>
-                <span className='text-[0.78rem] uppercase tracking-[0.14em] text-[var(--c-878787)] block mb-2'>
-                  Studio Location
-                </span>
-                <p className='text-[1.25rem] md:text-[1.5rem] text-[var(--c-ffffff)] leading-[1.35]'>
-                  Chicago, Illinois <br />
-                  <span className='text-[var(--c-878787)] text-[1rem] md:text-[1.1rem]'>
-                    41.8818° N latitude, -87.6232° W longitude
-                  </span>
-                </p>
-              </div>
-
-              <div>
-                <span className='text-[0.78rem] uppercase tracking-[0.14em] text-[var(--c-878787)] block mb-2'>
-                  Connect
-                </span>
-                <div className='flex items-center gap-6 text-[1.1rem] text-[var(--c-ffffff)]'>
-                  <a
-                    href="https://linkedin.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className='hover:opacity-60 transition-opacity inline-flex items-center gap-1.5'
-                  >
-                    <span>LinkedIn</span>
-                    <span>+</span>
-                  </a>
-                  <a
-                    href="https://instagram.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className='hover:opacity-60 transition-opacity inline-flex items-center gap-1.5'
-                  >
-                    <span>Instagram</span>
-                    <span>+</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <p className='text-[var(--c-878787)] text-[1rem] md:text-[1.1rem] leading-[1.45] max-w-[28rem]'>
-              Whether you are exploring a new research initiative, building a custom platform or AI system, or looking for strategic advisory, we would love to hear from you.
-            </p>
-          </div>
-
-          {/* Right Column: Interactive Inquiry Form */}
-          <div className='lg:col-span-7'>
+        <div className='mt-[8vh] md:mt-[6vh] md:ml-[41.5%] md:w-[46.5%]'>
             {submitted ? (
-              <div className='w-full bg-[var(--c-070707)] p-8 md:p-12 rounded-[2px] flex flex-col items-start justify-between gap-6'>
-                <span className='text-[0.8rem] uppercase tracking-[0.14em] text-[var(--c-878787)]'>
-                  [&nbsp;INQUIRY RECEIVED&nbsp;]
-                </span>
-                <h2 className='text-[1.8rem] md:text-[2.4rem] font-gilroy-bold leading-[1.15] text-[var(--c-ffffff)]'>
-                  Thank you{formData.name ? `, ${formData.name}` : ''}. We'll be in touch shortly.
+              <div className='w-full bg-[var(--c-f8f8f8)] text-[var(--c-000000)] p-[1.4rem] rounded-[4px] flex flex-col gap-[2vh]'>
+                <h2 className='font-gilroy-bold text-[1.65rem] sm:text-[2rem] md:text-[2.6rem] leading-[1.15]'>
+                  Thank you{formData.name ? `, ${formData.name}` : ''}. <br />
+                  We’ll be in touch shortly.
                 </h2>
-                <p className='text-[var(--c-878787)] text-[1.05rem] leading-[1.45] max-w-[34rem]'>
-                  Our team in Chicago reviews every message personally and typically responds within two business days.
-                </p>
+                <p className='text-[1.05rem] md:text-[1.3rem] leading-[1.45]'>Our team in Chicago reads every message and usually replies within two business days.</p>
                 <button
-                  type="button"
+                  type='button'
                   onClick={() => {
                     setSubmitted(false)
-                    setFormData({ name: '', organization: '', email: '', message: '' })
+                    setFormData({ name: '', email: '', organization: '', message: '', website: '' })
                   }}
-                  className='mt-2 flex items-center gap-[0.55rem] bg-[var(--c-ffffff)] text-[var(--c-000000)] hover:bg-[var(--c-1a1a1a)] hover:text-[var(--c-ffffff)] transition-all px-5 py-3 text-[0.82rem] font-gilroy-medium cursor-pointer rounded-[2px] tracking-wide uppercase'
+                  className='mt-[2vh] text-[0.9rem] md:text-[0.95rem] w-fit cursor-pointer hover:opacity-60 transition-opacity'
                 >
-                  <span>Send another message</span>
+                  Send another message →
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className='w-full flex flex-col gap-[4vh]'>
-                {/* Area of Interest Pills */}
-                <div>
-                  <label className='text-[0.8rem] uppercase tracking-[0.12em] text-[var(--c-878787)] block mb-3'>
-                    01 / What can we help you with?
-                  </label>
-                  <div className='flex flex-wrap gap-2'>
-                    {INTEREST_OPTIONS.map((item) => {
-                      const active = selectedInterests.includes(item)
-                      return (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => toggleInterest(item)}
-                          className={`px-3.5 py-2 text-[0.8rem] tracking-wide rounded-[2px] cursor-pointer transition-colors ${
-                            active
-                              ? 'bg-[var(--c-ffffff)] text-[var(--c-000000)]'
-                              : 'bg-[var(--c-0b0b0b)] text-[var(--c-ffffff)] hover:bg-[var(--c-171717)]'
-                          }`}
-                        >
-                          {item}
-                        </button>
-                      )
-                    })}
-                  </div>
+              <form onSubmit={handleSubmit} className='flex flex-col'>
+                <p className={labelCls}>General information</p>
+                {field({ name: 'name', placeholder: '{ Your name* }', required: true })}
+                {field({ name: 'email', type: 'email', placeholder: '{ Email address* }', required: true })}
+
+                <p className={`${labelCls} mt-[5vh]`}>Project details</p>
+                {field({ name: 'organization', placeholder: '{ Organization / Project name }' })}
+                {field({ name: 'message', placeholder: '{ Describe the problem you’re solving }' })}
+                {field({ name: 'website', placeholder: '{ Website link (if any) }' })}
+
+                <p className={`${labelCls} mt-[5vh]`}>Service</p>
+                <p className='font-gilroy-light text-[1.1rem] sm:text-[1.3rem] md:text-[1.8rem] mb-[1.6vh]'>{'{ You need }'}</p>
+                <div className='flex flex-wrap gap-2'>
+                  {SERVICE_OPTIONS.map((item) => (
+                    <button key={item} type='button' onClick={() => toggleInterest(item)} className={pillCls(selectedInterests.includes(item))}>
+                      {item}
+                    </button>
+                  ))}
                 </div>
 
-                {/* Name & Organization */}
-                <div className='grid grid-cols-1 sm:grid-cols-2 gap-[3vh] sm:gap-[2vw]'>
-                  <div className='flex flex-col'>
-                    <label className='text-[0.8rem] uppercase tracking-[0.12em] text-[var(--c-878787)] mb-2'>
-                      02 / Your Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="Jane Doe"
-                      className='w-full border-b border-[var(--c-3d3d3d)] focus:border-[var(--c-ffffff)] py-3 text-[1.1rem] text-[var(--c-ffffff)] placeholder:text-[var(--c-424242)] outline-none transition-colors bg-transparent'
-                    />
-                  </div>
-
-                  <div className='flex flex-col'>
-                    <label className='text-[0.8rem] uppercase tracking-[0.12em] text-[var(--c-878787)] mb-2'>
-                      03 / Organization
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.organization}
-                      onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                      placeholder="Company or Institution"
-                      className='w-full border-b border-[var(--c-3d3d3d)] focus:border-[var(--c-ffffff)] py-3 text-[1.1rem] text-[var(--c-ffffff)] placeholder:text-[var(--c-424242)] outline-none transition-colors bg-transparent'
-                    />
-                  </div>
+                <p className={`${labelCls} mt-[5vh]`}>Preferred timeline</p>
+                <p className='font-gilroy-light text-[1.1rem] sm:text-[1.3rem] md:text-[1.8rem] mb-[1.6vh]'>{'{ Expected timeline }'}</p>
+                <div className='flex flex-wrap gap-2'>
+                  {TIMELINE_OPTIONS.map((item) => (
+                    <button key={item} type='button' onClick={() => setTimeline(item)} className={pillCls(timeline === item)}>
+                      {item}
+                    </button>
+                  ))}
                 </div>
 
-                {/* Email */}
-                <div className='flex flex-col'>
-                  <label className='text-[0.8rem] uppercase tracking-[0.12em] text-[var(--c-878787)] mb-2'>
-                    04 / Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="jane@organization.com"
-                    className='w-full border-b border-[var(--c-3d3d3d)] focus:border-[var(--c-ffffff)] py-3 text-[1.1rem] text-[var(--c-ffffff)] placeholder:text-[var(--c-424242)] outline-none transition-colors bg-transparent'
-                  />
+                <p className={`${labelCls} mt-[5vh]`}>Budget</p>
+                <p className='font-gilroy-light text-[1.1rem] sm:text-[1.3rem] md:text-[1.8rem] mb-[1.6vh]'>{'{ Expected budget (in USD) }'}</p>
+                <div className='flex flex-wrap gap-2'>
+                  {BUDGET_OPTIONS.map((item) => (
+                    <button key={item} type='button' onClick={() => setBudget(item)} className={pillCls(budget === item)}>
+                      {item}
+                    </button>
+                  ))}
                 </div>
 
-                {/* Project / Context */}
-                <div className='flex flex-col'>
-                  <label className='text-[0.8rem] uppercase tracking-[0.12em] text-[var(--c-878787)] mb-2'>
-                    05 / Project Context & Goals *
-                  </label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Tell us about the problem, timeline, and the people this work will serve..."
-                    className='w-full border-b border-[var(--c-3d3d3d)] focus:border-[var(--c-ffffff)] py-3 text-[1.1rem] text-[var(--c-ffffff)] placeholder:text-[var(--c-424242)] outline-none transition-colors bg-transparent resize-none'
-                  />
-                </div>
-
-                <div className='pt-2 flex justify-start'>
-                  <button
-                    type="submit"
-                    className='flex items-center gap-[0.65rem] bg-[var(--c-ffffff)] text-[var(--c-000000)] hover:bg-[var(--c-0b0b0b)] hover:text-[var(--c-ffffff)] transition-all px-6 py-3.5 text-[0.88rem] font-gilroy-medium cursor-pointer rounded-[2px] tracking-[0.08em] uppercase'
-                  >
-                    <span>Send Inquiry</span>
-                    <svg className="w-3.5 h-3.5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <path d="M7 17L17 7M17 7H7M17 7V17" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                </div>
+                {/* Submit button */}
+                <button
+                  type='submit'
+                  className='group mt-[6vh] w-fit flex items-center gap-2 bg-[var(--submit-bg)] text-[var(--c-ffffff)] hover:bg-[var(--c-ffffff)] hover:text-[var(--c-000000)] transition-all px-5 py-3 text-[0.85rem] md:text-[0.9rem] rounded-[2px] cursor-pointer'
+                >
+                  Submit <span aria-hidden='true' className='transition-transform duration-1000 group-hover:translate-x-1'>→</span>
+                </button>
               </form>
             )}
-          </div>
         </div>
       </div>
 
-      {/* Chicago Skyline & Bottom Bar */}
+      {/* Bottom bar */}
       <div className='w-full mt-[4vh]'>
-        <div className='w-full px-[5vw] md:px-[4vw] mb-[6vh]'>
-          <img
-            src={footerImg}
-            alt="Chicago skyline along the water"
-            className='w-full h-[30vh] sm:h-[42vh] md:h-[55vh] object-cover block select-none'
-          />
-        </div>
-
         <div className='border-t border-[var(--c-3d3d3d)] mx-[5vw] md:mx-[4vw]'></div>
 
         <div className='w-full px-[5vw] md:px-[4vw] py-[2.5vh] md:py-[2.8vh] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0 text-[0.75rem] md:text-[0.82rem] font-gilroy-medium uppercase tracking-[0.1em] text-[var(--c-ffffff)]'>

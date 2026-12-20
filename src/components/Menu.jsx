@@ -185,15 +185,18 @@ function Menu({ onNavigate }) {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline()
       if (isOpen) {
-        tl.set('.nav-item', { y: '-2rem', opacity: 0 }, 0)
-          .set('.social-item', { y: '-2rem', opacity: 0 }, 0)
+        // menu text blurs in (same 12px blur as the page reveals); blur is removed once sharp
+        tl.set('.nav-item', { y: '-2rem', opacity: 0, filter: 'blur(12px)' }, 0)
+          .set('.social-item', { y: '-2rem', opacity: 0, filter: 'blur(12px)' }, 0)
           .set('.nav-item-line', { scaleX: 0 }, 0)
-          .to('.nav-item', { y: 0, opacity: 1, stagger: 0.05, duration: 0.5 }, 0)
-          .to('.social-item', { y: 0, opacity: 1, stagger: 0.05, duration: 0.5 }, 0.2)
+          .to('.nav-item', { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.05, duration: 0.6 }, 0)
+          .to('.social-item', { y: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.05, duration: 0.6 }, 0.2)
           .to('.nav-item-line', { scaleX: 1, stagger: 0.05, ease: 'power2.out', duration: 0.5 }, 0.15)
+          .set(['.nav-item', '.social-item'], { clearProps: 'filter' })
       } else {
-        tl.to('.nav-item', { y: '-2rem', opacity: 0, stagger: 0.05, duration: 0.5 }, 0)
-          .to('.social-item', { y: '-2rem', opacity: 0, stagger: 0.05, duration: 0.5 }, 0)
+        // and blurs back out when closing
+        tl.to('.nav-item', { y: '-2rem', opacity: 0, filter: 'blur(12px)', stagger: 0.05, duration: 0.5 }, 0)
+          .to('.social-item', { y: '-2rem', opacity: 0, filter: 'blur(12px)', stagger: 0.05, duration: 0.5 }, 0)
           .set('.nav-item-line', { scaleX: 0 }, 0)
       }
     }, rootRef)
@@ -316,9 +319,10 @@ function Menu({ onNavigate }) {
         onClick={(e) => handleLinkClick(e, '/')}
         aria-label="Solvari home"
         data-header-brand-logo="true"
-        className="fixed left-[5vw] md:left-[4vw] top-5 md:top-6 h-11 z-[997] flex items-center -ml-3.5 pointer-events-auto select-none will-change-transform"
+        data-koi-avoid
+        className="fixed left-[5vw] md:left-[4vw] top-5 md:top-6 h-11 z-[997] flex items-center -ml-3 pointer-events-auto select-none will-change-transform"
       >
-        <img src={logo} alt="Solvari" className="h-10 md:h-12 w-auto object-contain block"
+        <img src={logo} alt="Solvari" className="h-9 md:h-10 w-auto object-contain block"
           style={{ filter: 'invert(calc(1 - var(--inv, 0)))' }} />
       </a>
 
@@ -335,6 +339,7 @@ function Menu({ onNavigate }) {
             <button
               type="button"
               role="switch"
+              data-koi-avoid
               aria-checked={isDark}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               onClick={() => setIsDark((v) => !v)}
@@ -348,7 +353,7 @@ function Menu({ onNavigate }) {
             </button>
 
             {/* Hamburger trigger */}
-            <div className={`absolute overflow-hidden right-0 top-0 size-11 z-20 flex items-center justify-center pointer-events-auto transition-colors duration-300 ${isOpen ? 'text-[#ffffff]' : 'text-[var(--c-ffffff)]'}`}>
+            <div data-koi-avoid className={`absolute overflow-hidden right-0 top-0 size-11 z-20 flex items-center justify-center pointer-events-auto transition-colors duration-300 ${isOpen ? 'text-[#ffffff]' : 'text-[var(--c-ffffff)]'}`}>
               <span aria-hidden="true" className="relative z-[1] scale-75 pointer-events-none">
                 <Burger open={isOpen} />
               </span>

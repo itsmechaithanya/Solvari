@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger)
 // Tweak to taste:
 //   start / end – ScrollTrigger positions for the draw
 // play – instead of following the scroll, draw once over 1.2s when the line enters (use near the page bottom)
-export default function DrawLine({ className = '', start = 'top 95%', end = 'top 65%', play = false }) {
+export default function DrawLine({ className = '', start = 'top 95%', end = 'top 65%', play = false, delay = 0 }) {
   const ref = useRef(null)
 
   useLayoutEffect(() => {
@@ -25,6 +25,7 @@ export default function DrawLine({ className = '', start = 'top 95%', end = 'top
               scaleX: 1,
               opacity: 1,
               duration: 1.2,
+              delay,
               ease: 'power3.inOut',
               scrollTrigger: { trigger: el, start: 'top bottom', toggleActions: 'play none none reverse' },
             }
@@ -37,7 +38,7 @@ export default function DrawLine({ className = '', start = 'top 95%', end = 'top
       )
     }, el)
     return () => ctx.revert()
-  }, [start, end, play])
+  }, [start, end, play, delay])
 
   return <div ref={ref} className={`origin-left will-change-[transform,opacity] ${className}`} />
 }
